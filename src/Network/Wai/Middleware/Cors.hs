@@ -188,6 +188,7 @@ data CorsResourcePolicy = CorsResourcePolicy
     -- @since 0.2
     --
     , corsIgnoreFailures ∷ !Bool
+    , corsAllowPrivateNetwork ∷ !Bool
     }
     deriving (Show,Read,Eq,Ord)
 
@@ -231,6 +232,7 @@ simpleCorsResourcePolicy = CorsResourcePolicy
     , corsVaryOrigin = False
     , corsRequireOrigin = False
     , corsIgnoreFailures = False
+    , corsAllowPrivateNetwork = False
     }
 
 -- | A Cross-Origin resource sharing (CORS) middleware.
@@ -351,6 +353,7 @@ cors policyPattern app r respond
         [ hdrReqMethod policy
         , hdrRequestHeader policy
         , hdrMaxAge policy
+        , hdrReqPrivateNetwork policy
         ]
 
     hdrMaxAge ∷ Monad μ ⇒ CorsResourcePolicy → ExceptT String μ HTTP.ResponseHeaders
@@ -371,6 +374,11 @@ cors policyPattern app r respond
                 ⊕ "."
       where
          supportedMethods = corsMethods policy `union` simpleMethods
+
+    hdrReqPrivateNetwork ∷ Monad μ ⇒ CorsResourcePolicy → ExceptT String μ HTTP.ResponseHeaders
+    hdrReqPrivateNetwork policy = case lookup "Access-Control-Request-Private-Network" (WAI.requestHeaders r) of
+        Just "true" → if corsAllowPrivateNetwork policy then return [("Access-Control-Allow-Private-Network", "true")] else return []
+        _ → return []
 
     hdrRequestHeader ∷ Monad μ ⇒ CorsResourcePolicy → ExceptT String μ HTTP.ResponseHeaders
     hdrRequestHeader policy = case lookup "Access-Control-Request-Headers" (WAI.requestHeaders r) of

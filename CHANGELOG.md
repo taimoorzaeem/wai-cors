@@ -1,3 +1,9 @@
+Unreleased
+==========
+
+*   Add support for `Access-Control-Request-Private-Network` and
+    `Access-Control-Allow-Private-Network` headers. [#38](https://github.com/larskuhtz/wai-cors/issues/38).
+
 0.2.7 (2019-06-06)
 ==================
 

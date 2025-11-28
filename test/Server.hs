@@ -95,5 +95,6 @@ nonSimplePolicy = CorsResourcePolicy
     , corsVaryOrigin = True
     , corsRequireOrigin = True
     , corsIgnoreFailures = False
+    , corsAllowPrivateNetwork = True
     }
 
